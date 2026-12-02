@@ -1,0 +1,57 @@
+# Cuttle guard example config. Copy to cuttle.toml and adjust.
+#
+# Secrets are NOT stored here. Set them in the environment:
+#   CUTTLE_HMAC_KEY          64+ hex chars, e.g. `openssl rand -hex 32`
+#   CUTTLE_UPSTREAM_API_KEY  the real Anthropic API key (held only by the gateway)
+#
+# TOML note: top-level keys (like internal_domains) must come BEFORE any [table].
+
+# Hosts under these domains are masked as INTERNAL_HOST.
+internal_domains = ["corp.example.kr", "internal.example.kr"]
+
+[server]
+listen = "127.0.0.1:8787"
+max_body_bytes = 67108864        # 64 MiB; coding agents send large histories
+mask_cache_entries = 50000       # per-block masking cache
+hmac_key_env = "CUTTLE_HMAC_KEY"
+
+[upstream]
+base_url = "https://api.anthropic.com"
+api_key_env = "CUTTLE_UPSTREAM_API_KEY"
+timeout_secs = 600
+
+[policy]
+allow_images = true              # images are not scanned (no OCR in Phase 1)
+allow_documents = false          # base64 PDFs etc. cannot be scanned → blocked
+
+# Internal tokens. Store only the SHA-256:
+#   echo -n 'the-token' | cuttle-guard hash-token
+[[clients]]
+name = "alice"
+token_sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
+
+# Internal dictionary. Case-insensitive for ASCII; multi-word names also match
+# ProjectAlpha / project_alpha / project-alpha automatically.
+# restore: "always" | "text_only" | "never";  action: "mask" | "block"
+[[dictionary]]
+category = "PROJECT"
+prefix = "prj"
+canonical = "Project Alpha"
+aliases = ["Alpha", "알파"]
+restore = "always"
+
+[[dictionary]]
+category = "CLIENT"
+prefix = "cli"
+canonical = "오리온"
+restore = "always"
+
+[[dictionary]]
+category = "PROJECT"
+canonical = "Project Kraken"     # not yet announced: never leaves the company
+action = "block"
+
+# Regex block rules (Rust regex syntax, linear time).
+[[block]]
+name = "no-export-marker"
+pattern = "(?i)CONFIDENTIAL//NOEXPORT"
