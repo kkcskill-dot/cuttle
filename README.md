@@ -4,6 +4,7 @@
 
 - 제안서: [`docs/proposal.md`](docs/proposal.md) · 검토 의견: [`docs/review-notes.md`](docs/review-notes.md)
 - 강제 방안(MCP 우회·복원 유출 대응): [`docs/enforcement.md`](docs/enforcement.md)
+- **인수인계·현재 상태·남은 일**: [`docs/HANDOFF.md`](docs/HANDOFF.md)
 
 ## Phase 1 PoC: `cuttle-guard`
 
@@ -27,7 +28,8 @@ Phase 1은 **볼트가 필요 없습니다.** 코딩 에이전트는 매 턴 전
 ### 빌드와 테스트
 
 ```bash
-cargo test            # 단위 19개 + 게이트웨이 종단간 5개
+cargo test            # 단위 19개 + 게이트웨이 종단간 5개 + 우회 기준선 1개
+cargo test --test known_bypasses -- --ignored   # 알려진 우회 사례 9개 (현재 실패가 정상)
 cargo build --release
 ```
 
@@ -70,3 +72,4 @@ echo '알파에서는 DB_PASSWORD=Tr0ub4dor&3xyz, kim@company.co.kr' | ./target/
 - 한국어 조사 보정은 없습니다. 가명 뒤 조사가 원문 받침과 맞지 않을 수 있습니다(예: `오리온는`).
 - `thinking` 블록은 서명 때문에 수정하지 않으므로 가명이 그대로 보입니다.
 - 실제 Anthropic API·Claude Code와의 종단간 검증은 아직 하지 않았습니다(테스트는 모의 업스트림 기준).
+- 알려진 마스킹 우회 9건이 있습니다(객체 키, `thinking`, 모르는 최상위 필드, 도구 스키마, base64, 유니코드 회피, 블록 분할). [`docs/HANDOFF.md`](docs/HANDOFF.md) §5 참고.
